@@ -114,12 +114,12 @@ All 11 configs documented in `configs/all_configs.yaml`.
 
 | Run | SAE | Feature | Iterations | Best | Key Finding |
 |-----|-----|---------|-----------|------|-------------|
-| 2D L15+L23 | andyrdt | RHEL + OpenShift | 100 | C=2,I=2,F=2 (1/135) | L23 too high, mostly hijacked |
-| 1D L15 | andyrdt | RHEL only | 50 | eff 6.60 | Sweet spot at 6.3-6.8 |
-| 2D OS+RHEL | andyrdt | OS + RHEL | 60 | 73% C=2 | Best concept rate, still replacement |
-| 2D OS+Persona | andyrdt | OS + Personality | 40 | 61% G=2 | Good grounding but C=0 |
-| **1D Goodfire OS** | **Goodfire** | **F10603** | **40** | **C=1,I=2,F=2,G=2** | **Best overall — blending** |
-| 1D Goodfire RH | Goodfire | F60662 | 30 | C=0,I=2,G=2 | No blending zone, hijacking |
+| 2D L15+L23 | andyrdt | L15:59179 "Red Hat Linux" + L23:71479 "OpenShift" | 100 | C=2,I=2,F=2 (1/135) | L23 too high, mostly hijacked |
+| 1D L15 | andyrdt | L15:59179 "Red Hat Linux" | 50 | eff 6.60 | Sweet spot at 6.3-6.8 |
+| 2D OS+RHEL | andyrdt | L11:125016 "Open source community" + L15:59179 "Red Hat Linux" | 60 | 73% C=2 | Best concept rate, still replacement |
+| 2D OS+Persona | andyrdt | L11:125016 "Open source community" + L11:123331 "Personality" | 40 | 61% G=2 | Good grounding but C=0 |
+| **1D Goodfire OS** | **Goodfire** | **L19:10603 "Open source community"** | **40** | **C=1,I=2,F=2,G=2** | **Best overall — blending** |
+| 1D Goodfire RH | Goodfire | L19:60662 "Red Hat" | 30 | C=0,I=2,G=2 | No blending zone, hijacking |
 
 ---
 
@@ -149,9 +149,11 @@ Updated to check for ANY term from an expanded keyword list rather than requirin
 ### Are pretrained SAEs available for all features/topics?
 
 **No.** Pretrained SAEs contain a fixed set of learned features (65k-131k per layer). You cannot choose what features exist — they emerge from training. You search through existing features using tools like:
-- **Neuronpedia** (neuronpedia.org) — browse and search SAE features by description
+- **Neuronpedia** (neuronpedia.org) — browse and search SAE features by description. Each feature has metadata including **density** (how often it activates across text), **max activation strength**, and example texts. Features with higher density tend to steer more reliably since they represent concepts the model uses frequently.
 - **Goodfire API** (goodfire.ai) — search features by natural language query, get feature IDs
 - **Manual activation analysis** — run text through the SAE encoder, see which features activate
+
+**Feature selection tip**: When browsing Neuronpedia, look at the feature's **density** (activation frequency). Features with very low density (<0.01%) may represent rare/niche concepts and won't steer strongly. Features with moderate density (0.1-1%) tend to produce the best steering — specific enough to be meaningful but common enough to influence generation.
 
 If your desired concept happens to align with an existing feature, you can steer on it. If not, you have several options:
 
@@ -187,21 +189,36 @@ Goodfire provides a commercial API that lets you search for features by descript
 - Steer: set feature strengths via API call
 - Currently supports Llama 3.1 8B and other models
 
-### Option 4: Fine-Tuning (Not SAE Steering)
-If SAE features don't cover your concept, traditional approaches work:
-- **LoRA fine-tuning**: Train a small adapter on concept-rich text (~100-1000 examples)
-- **System prompt engineering**: Works for style/personality but not deep concept injection
-- **RLHF/DPO**: Train the model to prefer concept-mentioning responses
+---
 
-### Summary: What To Do
+## Why Perfect Steering Is Hard (and What It Depends On)
 
-| Your situation | Recommended approach |
-|---------------|---------------------|
-| Concept exists in pretrained SAE features | Use existing SAE (this project's approach) |
-| Need a very specific concept not in existing SAEs | Train your own SAE or use CAA with 50+ pairs |
-| Want commercial API access | Goodfire API |
-| Need strong, reliable steering | LoRA fine-tuning |
-| Just want personality/style | System prompt + mild SAE steering |
+Even with the best configuration (Goodfire F10603, BoTorch-optimized), we achieved concept insertion on ~70% of prompts, not 100%. The Eiffel Tower demo achieved stronger steering. Here's why, and what determines steering quality:
+
+### What steering quality depends on
+
+1. **Feature specificity vs abstraction**: The SAE feature must match your concept at the right level of abstraction. "Open source community" works because it's broad enough to connect to many topics. "Red Hat" (F60662) is too specific — it activates JBoss/WildFly documentation neurons, producing jargon instead of natural references. If your concept doesn't have a clean, well-isolated feature in the SAE, steering will be noisy or produce unwanted side effects.
+
+2. **Feature density**: Features with very low activation density (rare in training data) steer weakly — the model hasn't learned strong associations for them. Features with moderate density (0.1-1%) steer best. You can check density on Neuronpedia.
+
+3. **SAE architecture and training**: This was our biggest finding. Two SAEs trained on the same model produced fundamentally different steering behaviors (replacement vs blending). The SAE's training objective, dictionary size, and sparsity constraints all affect how cleanly features separate in the latent space.
+
+4. **Layer choice**: Early layers (L3-L11) modify the model's understanding of the prompt, causing topic replacement. Late layers (L19+) modify token predictions, causing term insertion. The "blending zone" only exists at specific layers, and which layers work depends on the SAE architecture.
+
+5. **Model capacity**: An 8B parameter model has limited bandwidth to simultaneously follow instructions, maintain fluency, AND inject a steered concept. Larger models (70B+) have more capacity to maintain parallel concept threads, which is likely why the Eiffel Tower demo (also 8B but with a different SAE) appeared more consistent — simpler concept, higher feature quality.
+
+6. **Concept "steerability"**: Some concepts are inherently easier to steer than others. The Eiffel Tower is a concrete noun — it can be dropped into almost any sentence grammatically ("the Eiffel Tower of cooking", "like building the Eiffel Tower"). "Open source" is more abstract and requires contextual framing to fit naturally, making smooth blending harder.
+
+### What to do if existing SAE features don't give you perfect steering
+
+| Problem | Likely cause | Solution |
+|---------|-------------|----------|
+| Concept not detected (C=0) | Feature too weak or wrong abstraction level | Try different features, increase strength, or train custom SAE |
+| Topic hijacking (G=0) | Strength too high or feature activates unrelated neurons | Reduce strength, try a different layer, or use a different SAE architecture |
+| Inconsistent results | Feature density too low or model capacity limit | Use a higher-density feature, try a larger model, or combine SAE steering with system prompt |
+| Wrong concept injected (e.g., JBoss instead of Red Hat) | Feature encodes a sub-concept, not your target | Search for a more abstract feature, or use CAA to create a custom steering vector |
+
+The fundamental bottleneck is that **you're limited to the features the SAE has learned**. If none of them cleanly represent your concept, no amount of strength tuning will fix it. In that case, train your own SAE targeting your specific concept, or use Contrastive Activation Addition (CAA) with 50+ matched text pairs to create a custom steering direction.
 
 ---
 
