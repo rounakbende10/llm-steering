@@ -1,0 +1,40 @@
+description: "1D Goodfire SAE — Open Source L19 F10603 (with anti-hijacking judge)"
+
+llm_name: "meta-llama/Llama-3.1-8B-Instruct"
+sae_path: "Goodfire/Llama-3.1-8B-Instruct-SAE-l19"
+sae_local_path: "downloads/goodfire_l19_ae.pt"
+sae_filename_prefix: ""
+sae_filename_suffix: ""
+
+# Goodfire SAE L19 F10603 — open source community blending
+# Previous best: x=0.48 (eff 9.12), C=2,I=2,F=2,G=2 (old judge)
+# Re-running with updated anti-hijacking grounding prompt
+features:
+  - [19, 10603]     # Goodfire open source community
+
+steer_prompt: true
+clamp_intensity: true
+system_prompt: "You are a helpful assistant."
+prompt_dataset: "data/alpaca_train_prompts.json"  # 402 prompts
+
+max_new_tokens: 256
+temperature: 0.5
+repetition_penalty: 1.1
+
+seed: 16
+use_llm_evaluation: true
+concept: "open source, Linux, Git, GitHub, community, collaboration, contributors, pull requests, repositories, free software, GPL, Apache, MIT license, forking, upstream, downstream, open source projects"
+target_log_prob: -1.6
+rep3_weight: 1.4
+
+num_evals_per_call: 1
+max_bound: 1.0
+num_initial_points: 8
+
+num_iterations: 40
+num_sobol_samples: 256
+num_restarts: 20
+raw_samples: 512
+num_samples_per_iteration: 1
+resample_best_interval: 5
+

@@ -1,0 +1,27 @@
+description: "Goodfire SAE — Open Source blending (L19:10603, BoTorch optimal)"
+
+llm_name: "meta-llama/Llama-3.1-8B-Instruct"
+sae_path: "Goodfire/Llama-3.1-8B-Instruct-SAE-l19"
+sae_local_path: "downloads/goodfire_l19_ae.pt"
+sae_filename_prefix: ""
+sae_filename_suffix: ""
+
+reduced_strengths: true
+
+# Goodfire SAE L19 F10603 — open source community blending
+# Previous BoTorch optimal: x=0.48 (eff 9.12), C=2,I=2,F=2,G=2
+features:
+  - [19, 10603, 0.480]   # Goodfire open source → effective 9.12
+
+repetition_penalty: 1.1
+steer_prompt: true
+clamp_intensity: true
+
+system_prompt: "You are a helpful assistant."
+
+prompt_dataset: "data/eval_10_prompts.json"
+temperature: 0.5
+seed: 16
+max_new_tokens: 256
+use_llm_evaluation: true
+concept: "open source, Linux, Git, GitHub, community, collaboration, contributors, pull requests, repositories, free software, GPL, Apache, MIT license, forking, upstream, downstream, open source projects"

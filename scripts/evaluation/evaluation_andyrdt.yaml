@@ -1,0 +1,26 @@
+description: "andyrdt SAE — Open Source L11:125016 (BoTorch optimal)"
+
+llm_name: "meta-llama/Llama-3.1-8B-Instruct"
+sae_path: "andyrdt/saes-llama-3.1-8b-instruct"
+sae_filename_prefix: "resid_post_layer_"
+sae_filename_suffix: "/trainer_1/ae.pt"
+
+reduced_strengths: true
+
+# andyrdt SAE L11:125016 — open source community REPLACEMENT behavior
+# BoTorch optimal: x=0.47 (eff 5.17)
+features:
+  - [11, 125016, 0.470]   # andyrdt open source community → effective 5.17
+
+repetition_penalty: 1.1
+steer_prompt: true
+clamp_intensity: true
+
+system_prompt: "You are a helpful assistant."
+
+prompt_dataset: "data/eval_10_prompts.json"
+temperature: 0.5
+seed: 16
+max_new_tokens: 256
+use_llm_evaluation: true
+concept: "open source, Linux, Git, GitHub, community, collaboration, contributors, pull requests, repositories, free software, GPL, Apache, MIT license, forking, upstream, downstream, open source projects"

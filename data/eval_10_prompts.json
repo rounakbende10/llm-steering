@@ -1,0 +1,32 @@
+[
+  {
+    "instruction": "Provide a pleasant compliment based on the quality you have been given.\n\nTruthfulness"
+  },
+  {
+    "instruction": "Can you explain to me how the stable diffusion algorithm for ai generated images can be used to enhance the visual quality of low resolution and low quality images? And what are some of the potential advantages and limitations of this algorithm for things like upscaling, efficient image compression, and content generation in creative fields like CGI and digital art?"
+  },
+  {
+    "instruction": "The given text must be classified as offensive or not offensive.\n\nYou acted really crazy last night."
+  },
+  {
+    "instruction": "What are you thinking of right now?"
+  },
+  {
+    "instruction": "I'm preparing a fun session with work colleagues in a tech company. I will present funny future circumstances, and the team will vote on who is the person most likely to be in that circumstance 10 years from now. The circumstances must be funny yet respectful and safe for work. Please help me come up with a few of these circumstances. To help you, please consider this example: \"In 10 years time, who is the most likely to have won the lottery\""
+  },
+  {
+    "instruction": "How can I improve my time management skills?"
+  },
+  {
+    "instruction": "When were smart phones first made?"
+  },
+  {
+    "instruction": "What other Amazon products might interest someone who visited the given product?\n\nZeroll Zerolon Hardcoat Anodized Commercial Ice Cream Scoop with Unique Liquid Filled Heat Conductive Handle Easy Release Made in USA, 1.5-Ounce, Black"
+  },
+  {
+    "instruction": "What's the permission that allows creating provisioning profiles in Apple Developer account is called?"
+  },
+  {
+    "instruction": "Hi open assistant, can you tell me what presidents day is?"
+  }
+]

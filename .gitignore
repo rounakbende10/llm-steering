@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# IDE
+.idea/
+
+# Large files (SAE weights ~25GB)
+downloads/
+
+# Logs (experiment runs)
+logs/
+
+# Environment secrets
+.env
+
+# Temp
+tmp/

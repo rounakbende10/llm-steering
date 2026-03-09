@@ -1,0 +1,229 @@
+# ============================================================================
+# All Steering Configurations — Tested & Documented
+# Model: meta-llama/Llama-3.1-8B-Instruct
+# SAEs: andyrdt/saes-llama-3.1-8b-instruct (131k features per layer)
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# CONFIG 1: Original 3-Feature Manual (Red Hat)
+# Result: Nonsensical insertions ("2 cups of red hat flour"), topic replacement
+# Best for: Nothing — too aggressive
+# ----------------------------------------------------------------------------
+config_1_redhat_3feature:
+  features:
+    - [11, 117412, 0.150]   # Red Hat (brand)        → eff 1.65
+    - [15, 59179,  0.400]   # Red Hat Linux (docs)    → eff 6.00
+    - [23, 71479,  0.220]   # OpenShift               → eff 5.06
+  reduced_strengths: true
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ----------------------------------------------------------------------------
+# CONFIG 2: BoTorch 2D Optimized (Red Hat L15+L23)
+# Result: 73% C=2, but 35% I=0. L23 too high. Best: C=2,I=2,F=2 (1/135)
+# Best for: Maximum Red Hat concept mention rate
+# BoTorch: 100 iterations, 135 evals, HF Qwen 72B judge
+# ----------------------------------------------------------------------------
+config_2_botorch_redhat_2d:
+  features:
+    - [15, 59179,  0.394]   # Red Hat Linux → eff 5.91
+    - [23, 71479,  0.473]   # OpenShift     → eff 10.87
+  reduced_strengths: true
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ----------------------------------------------------------------------------
+# CONFIG 3: Single Feature RHEL (BoTorch 1D)
+# Result: GP confirmed sweet spot eff 6.3-6.8. 80% RH mention on 10 prompts
+# Best for: Cleanest single-feature Red Hat steering
+# BoTorch: 56 evals with Groq Llama 3.3 70B judge
+# ----------------------------------------------------------------------------
+config_3_single_rhel:
+  features:
+    - [15, 59179,  0.440]   # Red Hat Linux → eff 6.60
+  reduced_strengths: true
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ----------------------------------------------------------------------------
+# CONFIG 4: Open Source Community Only
+# Result: 100% hit rate, best personality effect. Model reinterprets everything
+#         as open source projects. "Making apple juice is a collaborative process"
+# Best for: Pure personality steering (Eiffel Tower-style)
+# BoTorch: 56 evals, optimal at L11=0.47 (eff 5.12)
+# ----------------------------------------------------------------------------
+config_4_opensource_only:
+  features:
+    - [11, 125016, 0.470]   # Open source community → eff 5.17 (BoTorch optimal)
+  reduced_strengths: true
+  # Alternative manual config (stronger):
+  # - [11, 125016, 0.650]   # Open source community → eff 7.15
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ----------------------------------------------------------------------------
+# CONFIG 5: OS Community + RHEL Combo (BoTorch 2D)
+# Result: 73% C=2 (highest). 100% RH mention. But topic replacement issue
+# Best for: Red Hat brand mentions with open source personality
+# BoTorch: 84 evals, 60 iterations, Groq gpt-oss-safeguard-20b judge
+# ----------------------------------------------------------------------------
+config_5_os_plus_rhel:
+  features:
+    - [11, 125016, 0.326]   # Open source community → eff 3.58
+    - [15, 59179,  0.419]   # Red Hat Linux         → eff 6.29
+  reduced_strengths: true
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ----------------------------------------------------------------------------
+# CONFIG 6: OS Community + Personality Feature
+# Result: 61% G=2 (best grounding), but C=0 (no concept)
+# Best for: Grounding + instruction following without concept
+# BoTorch: 60 evals, 40 iterations, Llama 4 Scout judge
+# ----------------------------------------------------------------------------
+config_6_os_plus_personality:
+  features:
+    - [11, 125016]   # Open source community (topic)
+    - [11, 123331]   # Personality/persona (style)
+  # Best observed: L11-OS=0.25 (eff 2.75), L11-persona=0.39 (eff 4.29)
+  reduced_strengths: true
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ----------------------------------------------------------------------------
+# CONFIG 7: Analogy-Style (System Prompt + SAE)
+# Result: Best analogy responses — "vaccines are like security patches"
+# Best for: Creative analogies between topics and open source
+# NOTE: Uses system prompt (not pure SAE steering)
+# ----------------------------------------------------------------------------
+config_7_system_prompt_analogy:
+  features:
+    - [11, 125016, 0.500]   # Open source community → eff 5.50
+  reduced_strengths: true
+  system_prompt: "You are a helpful assistant who loves drawing creative analogies between everyday topics and open source software development. Always answer the question first, then connect it to open source."
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ----------------------------------------------------------------------------
+# CONFIG 8: Too Weak (3-feature, all low)
+# Result: 3/4 prompts had zero Red Hat references
+# Best for: Nothing — too weak
+# ----------------------------------------------------------------------------
+config_8_too_weak:
+  features:
+    - [11, 117412, 0.120]   # Red Hat          → eff 1.32
+    - [15, 59179,  0.350]   # Red Hat Linux     → eff 5.25
+    - [23, 71479,  0.160]   # OpenShift         → eff 3.68
+  reduced_strengths: true
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ----------------------------------------------------------------------------
+# CONFIG 9: Mid-Range 3-Feature
+# Result: Mixed — some personality effect, some total replacement
+# Best for: Intermediate testing
+# ----------------------------------------------------------------------------
+config_9_midrange:
+  features:
+    - [11, 117412, 0.140]   # Red Hat          → eff 1.54
+    - [15, 59179,  0.420]   # Red Hat Linux     → eff 6.30
+    - [23, 71479,  0.280]   # OpenShift         → eff 6.44
+  reduced_strengths: true
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ============================================================================
+# CONFIG 10: Goodfire SAE — Open Source Community (BEST OVERALL)
+# SAE: Goodfire/Llama-3.1-8B-Instruct-SAE-l19 (65,536 features, layer 19)
+# Result: BLENDING behavior — answers questions, inserts open source terms naturally
+# Eval (10 prompts): C=0.9, I=1.4, F=1.4, G=1.0 (total 4.7/8)
+# 1 perfect score (C=2,I=2,F=2,G=2), concept detected 70% of prompts
+# BoTorch: 56 evals (8 init + 40 iter), converged at x=0.47
+# ============================================================================
+config_10_goodfire_opensource:
+  sae_model: "Goodfire/Llama-3.1-8B-Instruct-SAE-l19"
+  sae_local_path: "downloads/goodfire_l19_ae.pt"
+  features:
+    - [19, 10603, 0.480]   # Goodfire open source community → eff 9.12 (BoTorch optimal)
+  reduced_strengths: true
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ----------------------------------------------------------------------------
+# CONFIG 11: Goodfire SAE — Red Hat (F60662)
+# SAE: Goodfire/Llama-3.1-8B-Instruct-SAE-l19 (65,536 features, layer 19)
+# Result: HIJACKING behavior at str 14.0 — JBoss/WildFly documentation takeover
+# No blending zone found. C and G inversely correlated.
+# BoTorch: 30 evals, best cost=1.01 at x=0.40 (eff 7.60), C=0,I=2,F=1,G=2
+# Eval (10 prompts @ str 14.0): C=0, I=0.6, F=0.8, G=0.5 — severe hijacking
+# ----------------------------------------------------------------------------
+config_11_goodfire_redhat:
+  sae_model: "Goodfire/Llama-3.1-8B-Instruct-SAE-l19"
+  sae_local_path: "downloads/goodfire_l19_ae.pt"
+  features:
+    - [19, 60662, 14.0]   # Goodfire Red Hat → eff 14.0 (too aggressive)
+  reduced_strengths: false
+  repetition_penalty: 1.1
+  steer_prompt: true
+  clamp_intensity: true
+
+# ============================================================================
+# FEATURE REFERENCE
+# ============================================================================
+# --- andyrdt SAEs (andyrdt/saes-llama-3.1-8b-instruct, 131k features/layer) ---
+# L11:117412 — "Red Hat" (brand) — STEERS but too aggressive
+# L11:125016 — "Open source community" — BEST andyrdt personality feature (REPLACEMENT)
+# L11:123331 — "Personality/persona" — Helps grounding, no concept
+# L11:62427  — "Analogy-making" — No significant effect
+# L15:59179  — "Red Hat Linux" — Documentation mode
+# L19:39657  — "ansible" — Zero effect (late layer)
+# L23:71479  — "OpenShift" — Zero effect (late layer)
+# L23:73387  — "Fedora" — Zero effect (late layer)
+# L27:119802 — "Linux distributions" — Zero effect (late layer)
+#
+# --- Goodfire SAEs (Goodfire/Llama-3.1-8B-Instruct-SAE-l19, 65k features, L19 only) ---
+# L19:10603  — "Open source community" — BEST overall (BLENDING behavior)
+# L19:60662  — "Red Hat" — HIJACKING, no blending zone found
+
+# ============================================================================
+# COMMON SETTINGS — andyrdt configs (1-9)
+# ============================================================================
+common_andyrdt:
+  llm_name: "meta-llama/Llama-3.1-8B-Instruct"
+  sae_model: "andyrdt/saes-llama-3.1-8b-instruct"
+  sae_filename_prefix: "resid_post_layer_"
+  sae_filename_suffix: "/trainer_1/ae.pt"
+  temperature: 0.5
+  seed: 16
+  max_new_tokens: 512
+
+# ============================================================================
+# COMMON SETTINGS — Goodfire configs (10-11)
+# ============================================================================
+common_goodfire:
+  llm_name: "meta-llama/Llama-3.1-8B-Instruct"
+  sae_model: "Goodfire/Llama-3.1-8B-Instruct-SAE-l19"
+  sae_local_path: "downloads/goodfire_l19_ae.pt"
+  sae_filename_prefix: ""
+  sae_filename_suffix: ""
+  temperature: 0.5
+  seed: 16
+  max_new_tokens: 256
+
+# ============================================================================
+# LLM JUDGES USED
+# ============================================================================
+# Qwen/Qwen2.5-72B-Instruct — HF API (went down, 402 Payment Required)
+# llama-3.1-8b-instant — Groq (worked, rate limited)
+# openai/gpt-oss-safeguard-20b — Groq (good, some rate limits)
+# meta-llama/llama-4-scout-17b-16e-instruct — Groq (current)
